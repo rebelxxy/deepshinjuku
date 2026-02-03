@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BLUE Page | IROCORE</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+JP:wght@400;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --text-color: #111111;
+      --accent-color: #3399ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+
+    /* --- HEADER --- */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px 5%;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      /* mix-blend-mode: difference; */
+    }
+
+    .logo {
+      color: #fff;
+      text-decoration: none;
+
+      font-family: 'Anton', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 2px;
+      /* mix-blend-mode: difference; */
+      /* color: #ffffff; */
+      text-transform: uppercase;
+      /* z-index: 10; */
+      /* text-shadow: none; */
+    }
+
+    /* --- NAVIGATION & DROPDOWN CSS --- */
+
+    /* 导航栏布局调整 */
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .nav-item {
+      position: relative;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      letter-spacing: 1px;
+      text-decoration: none;
+      padding: 10px 0;
+    }
+
+    .nav-item::after {
+      content: '';
+      position: absolute;
+      bottom: 5px;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: #fff;
+      transition: width 0.3s ease;
+    }
+
+    .nav-item:hover::after {
+      width: 100%;
+    }
+
+    /* --- 下拉菜单核心样式 --- */
+
+    /* 容器：为了让下拉菜单相对于这个位置定位 */
+    .dropdown-container {
+      display: flex;
+      align-items: center;
+    }
+
+    /* 菜单本体：默认隐藏 */
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      /* 在文字正下方 */
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      /* 居中并稍微下移 */
+
+      /* 样式：半透明黑底 + 模糊 (磨砂玻璃) */
+      /* background: rgba(10, 10, 10, 0.9); */
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+
+      padding: 15px 0;
+      min-width: 140px;
+      border-radius: 12px;
+
+      /* 隐藏状态 */
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: center;
+      /* box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); */
+      z-index: 200;
+      /* 保证在最上层 */
+    }
+
+    /* 鼠标悬停在容器上时，显示菜单 */
+    .dropdown-container:hover .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 菜单里的每一个选项 */
+    .d-item {
+      display: block;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 8px 20px;
+      transition: color 0.2s, background 0.2s;
+      letter-spacing: 2px;
+      font-family: 'Anton', sans-serif;
+    }
+
+    /* --- 各个颜色的悬停效果 (Hover Colors) --- */
+
+    /* 鼠标放上去，背景微亮，文字变对应的颜色 */
+    .d-item:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .c-red:hover {
+      color: #ff2a2a;
+      /* text-shadow: 0 0 10px rgba(255, 42, 42, 0.5); */
+    }
+
+    .c-blue:hover {
+      color: #2a9fff;
+      /* text-shadow: 0 0 10px rgba(42, 42, 255, 0.5); */
+    }
+
+    .c-yellow:hover {
+      color: #ffd700;
+      /* text-shadow: 0 0 10px rgba(185, 185, 185, 0.8); */
+    }
+
+    .c-green:hover {
+      color: #07af0d;
+      text-shadow: 0 0 10px rgba(7, 175, 13, 0.5);
+    }
+
+    .c-gray:hover {
+      color: #a0a0a0;
+      text-shadow: 0 0 10px rgba(148, 148, 148, 0.3);
+    }
+
+    .c-white:hover {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(185, 185, 185, 0.8);
+    }
+
+    /* 防止 Header 的 mix-blend-mode 影响下拉菜单的可读性 */
+    /* 如果在 index.html 发现下拉菜单颜色怪怪的，可以把 header 的 mix-blend-mode 关掉，
+       或者给 dropdown-menu 加上 isolation: isolate; */
+    .dropdown-menu {
+      isolation: isolate;
+    }
+
+
+    /* 1. 滚动后的 Header 样式 */
+    header.light-theme {
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    header.light-theme .logo,
+    header.light-theme .nav-item,
+    header.light-theme .dropdown-trigger {
+      color: #111 !important;
+      text-shadow: none;
+    }
+
+    header.light-theme .nav-item::after {
+      background: #111;
+    }
+
+    header.light-theme .dropdown-menu {
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    header.light-theme .d-item {
+      color: #333;
+    }
+
+    header.light-theme .d-item:hover {
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    header.light-theme .c-red:hover {
+      color: #ff2a2a;
+    }
+
+    header.light-theme .c-blue:hover {
+      color: #2a9fff;
+    }
+
+    header.light-theme .c-yellow:hover {
+      color: #ffd700;
+    }
+
+    header.light-theme .c-green:hover {
+      color: #07af0d;
+      text-shadow: 0 0 10px rgba(7, 175, 13, 0.5);
+    }
+
+    header.light-theme .c-gray:hover {
+      color: #a0a0a0;
+      text-shadow: 0 0 10px rgba(148, 148, 148, 0.3);
+    }
+
+    header.light-theme .c-white:hover {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(185, 185, 185, 0.8);
+    }
+
+
+
+    /* --- MUSIC WIDGET CSS --- */
+    .music-widget {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 10px 25px;
+      border-radius: 50px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      transition: all 0.5s ease;
+      transform: translateY(200%);
+      opacity: 0;
+    }
+
+    .music-widget.active {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .music-widget:hover {
+      transform: scale(1.05);
+    }
+
+    /* Light Theme Widget */
+    .music-widget.light-theme {
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      color: #111;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .music-widget.light-theme:hover {
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .music-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .music-label {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+    }
+
+    .music-status {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      opacity: 0.7;
+    }
+
+    /* Equalizer */
+    .equalizer {
+      display: flex;
+      gap: 3px;
+      align-items: flex-end;
+      height: 20px;
+    }
+
+    .bar {
+      width: 4px;
+      background-color: currentColor;
+      height: 3px;
+      transition: height 0.2s;
+    }
+
+    .music-widget.playing .bar {
+      animation: equalizer 1s infinite ease-in-out;
+      background-color: var(--accent-color) !important;
+    }
+
+    .music-widget.playing .music-status {
+      color: var(--accent-color);
+      opacity: 1;
+      font-weight: bold;
+    }
+
+    .music-widget.playing .bar:nth-child(1) {
+      animation-delay: 0.0s;
+    }
+
+    .music-widget.playing .bar:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .music-widget.playing .bar:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    .music-widget.playing .bar:nth-child(4) {
+      animation-delay: 0.1s;
+    }
+
+    @keyframes equalizer {
+
+      0%,
+      100% {
+        height: 3px;
+      }
+
+      50% {
+        height: 18px;
+      }
+    }
+
+    /* Hero Area */
+    .color-hero {
+      height: 50vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: url('./images/blue/blue-h.jpg') no-repeat center center/cover;
+      position: relative;
+      color: #fff;
+    }
+
+    .color-hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .hero-title {
+      font-family: 'Anton', sans-serif;
+      font-size: 6rem;
+      line-height: 1;
+      text-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-sub {
+      font-size: 1.2rem;
+      margin-top: 10px;
+      letter-spacing: 0.2em;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Gallery Grid */
+    .gallery {
+      padding: 50px 5%;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .gallery-item {
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      cursor: pointer;
+      background: #f9f9f9;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .gallery-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: filter 0.3s, transform 0.5s;
+      filter: brightness(0.95);
+    }
+
+    .gallery-item:hover .gallery-img {
+      filter: brightness(1.1);
+      transform: scale(1.05);
+    }
+
+    /* --- MODAL WINDOW --- */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      /* 允许滚动 */
+      background-color: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-content-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 20px 40px;
+      min-height: 100%;
+      width: 100%;
+    }
+
+    .modal-img {
+      width: auto;
+      max-width: 100%;
+      max-height: 60vh;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+      margin-bottom: 40px;
+      object-fit: contain;
+    }
+
+    .modal-info {
+      text-align: center;
+      color: #111;
+      width: 100%;
+      max-width: 700px;
+      padding-bottom: 30px;
+      border-bottom: 1px solid #ddd;
+      margin-bottom: 30px;
+    }
+
+    .modal-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+      font-family: 'Anton', sans-serif;
+      letter-spacing: 1px;
+      line-height: 1.1;
+    }
+
+    .modal-category {
+      display: inline-block;
+      font-size: 0.8rem;
+      background: #eee;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 15px;
+      letter-spacing: 1px;
+      color: #555;
+      font-weight: bold;
+    }
+
+    .modal-desc {
+      font-size: 1rem;
+      line-height: 2;
+      color: #444;
+      text-align: justify;
+    }
+
+    /* 关联图片区域 */
+    .related-section {
+      width: 100%;
+      max-width: 900px;
+      text-align: center;
+    }
+
+    .related-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #888;
+      margin-bottom: 20px;
+      letter-spacing: 2px;
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 15px;
+    }
+
+    .related-item {
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .related-item:hover {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+
+    .related-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .close {
+      position: fixed;
+      top: 20px;
+      right: 30px;
+      color: #111;
+      font-size: 40px;
+      font-weight: 100;
+      cursor: pointer;
+      transition: 0.3s;
+      z-index: 1002;
+      line-height: 1;
+      background: rgba(255, 255, 255, 0.8);
+      width: 50px;
+      height: 50px;
+      text-align: center;
+      border-radius: 50%;
+    }
+
+    .close:hover {
+      color: var(--accent-color);
+      transform: rotate(90deg);
+      background: #fff;
+    }
+
+    .fade-in-up {
+      animation: fadeInUp 0.6s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* --- FLOATING SKETCH CSS (底部插画) --- */
+    .floating-sketch {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(100vw);
+      z-index: 900;
+      transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      padding-bottom: 20px;
+    }
+
+    .floating-sketch.active {
+      transform: translateX(-30%);
+    }
+
+    .floating-sketch img {
+      width: 100%;
+      max-width: 600px;
+      /* 限制最大宽度 */
+      height: auto;
+      object-fit: contain;
+    }
+
+    @media (max-width: 768px) {
+      .floating-sketch img {
+        max-width: 90%;
+      }
+
+      .hero-title {
+        font-size: 4rem;
+      }
+
+      .music-widget {
+        bottom: 20px;
+        right: 20px;
+        padding: 8px 15px;
+      }
+
+      header {
+        padding: 15px 20px;
+      }
+
+      .nav-links {
+        gap: 15px;
+      }
+
+      .modal-img {
+        max-height: 55vh;
+        margin-bottom: 25px;
+      }
+
+      .modal-title {
+        font-size: 1.8rem;
+      }
+
+      .modal-desc {
+        text-align: left;
+      }
+
+      .related-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header>
+    <a href="index.html" class="logo">IROCORE</a>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-item">HOME</a>
+      <a href="index.html#about" class="nav-item">CONCEPT</a>
+      <div class="nav-item dropdown-container">
+        <span class="dropdown-trigger">COLORS ▾</span>
+        <div class="dropdown-menu">
+          <a href="red.html" class="d-item c-red">RED</a>
+          <a href="blue.html" class="d-item c-blue">BLUE</a>
+          <a href="yellow.html" class="d-item c-yellow">YELLOW</a>
+          <a href="green.html" class="d-item c-green">GREEN</a>
+          <a href="gray.html" class="d-item c-gray">GRAY</a>
+          <a href="white.html" class="d-item c-white">WHITE</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <section class="color-hero">
+    <div class="hero-content">
+      <h1 class="hero-title">BLUE</h1>
+      <p class="hero-sub">青に染まる、新宿のリズム</p>
+      <!-- 待定 -->
+    </div>
+  </section>
+
+  <section class="gallery" id="mainGallery"></section>
+
+  <!-- Modal -->
+  <div id="imageModal" class="modal">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <div class="modal-content-wrapper" id="modalContent">
+      <img class="modal-img" id="modalImg">
+      <div class="modal-info">
+        <span class="modal-category" id="modalCat">CATEGORY</span>
+        <h2 class="modal-title" id="modalTitle">TITLE</h2>
+        <p class="modal-desc" id="modalDesc">Description goes here...</p>
+      </div>
+      <div class="related-section">
+        <div class="related-title" id="relatedTitle">RELATED SHOTS</div>
+        <div class="related-grid" id="relatedGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Sketch (浮动插画) -->
+  <div id="floatingSketch" class="floating-sketch">
+    <img src="./images/sketch-blue.png" alt="Footer Illustration">
+  </div>
+
+
+  <!-- Music Widget -->
+  <div class="music-widget" id="musicWidget">
+    <audio id="bgMusic" loop>
+      <source src="./audio/blue.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="music-info">
+      <span class="music-label">青の上で君を想う</span>
+      <span class="music-status" id="musicStatus">PAUSED</span>
+    </div>
+
+    <div class="equalizer">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+  </div>
+
+
+  <script>
+    // --- Data Source ---
+    const galleryData = [
+      // --- odakyu ---
+      {
+        id: 1,
+        category: "ODAKYU",
+        hidden: false,
+        src: "./images/blue/B9-2.jpg",
+        title: "ODAKU SHINJUKU STATION",
+        desc: "小田急新宿駅は、小田急電鉄のターミナル駅で、箱根や富士山方面への観光の起点です。新宿駅西口に位置し、特急ロマンスカーや急行、普通列車が発着する2層構造のホームを持ち、1日平均約45万人の乗降客が利用しています。"
+      },
+      {
+        id: 2,
+        category: "ODAKYU",
+        hidden: false,
+        src: "./images/blue/B5-2.jpg",
+        title: "小田急ハルク",
+        desc: "新宿西口ハルク（HALC）は、新宿駅西口直結の複合商業施設で、小田急百貨店、ビックカメラ、飲食店、サービスなどが入り、幅広い買い物や食事ができるスポットです。名称は「Happy Living Center」の略で、元々はリビング用品店でした。"
+      },
+      // --- Keio GROUP ---
+      {
+        id: 10,
+        category: "KEIO",
+        hidden: false,
+        src: "./images/blue.JPG",
+        title: "KEIO SKY GARDEN",
+        desc: "「KEIO SKY GARDEN（京王スカイガーデン）」とは、京王百貨店新宿店の屋上にあるオープンスペース（広場・イベント会場）の総称で、主に夏はビアガーデン、春〜秋はBBQガーデンとして活用される多目的施設です。新宿駅直結の好立地で、西新宿の夜景や開放的な空間が特徴です屋上庭園の池を泳ぐ鯉たち。GAP新宿フラッグス店は、世界初のカフェ併設やカスタマイズサービス（刺繍・プリント）、デニム・音楽・カルチャーを融合したコンセプトストアで、新宿駅東南口直結の好アクセスが特徴です。"
+      },
+      {
+
+        id: 11,
+        category: "KEIO",
+        hidden: false,
+        src: "./images/blue/B10-2.jpg",
+        title: "KEIO MALL",
+        desc: "KEIO MALL（京王モール）は、新宿駅西口に直結する京王線地下街のショッピングモールです。レストラン、ファッション、ドラッグストア、美容関連など多彩な店舗が揃っており、天候に左右されずに利用できる便利な商業施設です"
+      },
+      // --- gap ---
+      {
+        id: 12,
+        category: "gap",
+        hidden: false,
+        src: "./images/blue/B8-2.jpg",
+        title: "GAP",
+        desc: "GAP新宿フラッグス店は、世界初のカフェ併設やカスタマイズサービス（刺繍・プリント）、デニム・音楽・カルチャーを融合したコンセプトストアで、新宿駅東南口直結の好アクセスが特徴です。"
+      },
+      // --- WALL ---
+      {
+        id: 3,
+        category: "WALL",
+        hidden: false,
+        src: "./images/blue/B12.jpg",
+        title: "ビルの青",
+        desc: "新宿の高層オフィスビルを彩る青い外壁は、忙しない街の中でもひときわ静かな存在感を放ち、都会のスピードに涼しさと余白を与えてくれる。"
+      },
+      {
+        id: 4,
+        category: "WALL",
+        hidden: false,
+        src: "./images/blue/B7-2.JPG",
+        title: "街角の青",
+        desc: "低層の建物に広がる青い外壁は、新宿の喧騒からふと切り離されたような温度を持ち、歩く人にほんの少しの安心と余白を届けてくれる。"
+      },
+      {
+        id: 13,
+        category: "WALL",
+        hidden: false,
+        src: "./images/blue/B13.jpg",
+        title: "ビルの青",
+        desc: "歌舞伎町の雑居ビルに埋め込まれた大型ビジョン。古びたタイルの質感と、鮮明なデジタル映像の対比が、新旧入り混じるこの街の「今」を映し出している。"
+      },
+
+      // --- SKY ---
+      {
+        id: 5,
+        category: "SKY",
+        hidden: false,
+        src: "./images/blue/B6-2.jpg",
+        title: "新宿の空",
+        desc: "夕暮れのビルのあいだから、うっすらと月が顔を出す。"
+      },
+
+      // ---ISETAN ---
+      {
+        id: 6,
+        category: "ISETAN",
+        hidden: false,
+        src: "./images/blue/B1-2.JPG",
+        title: "伊勢丹のショーウィンドウ",
+        desc: "「ファッションの伊勢丹」として知られる日本の老舗百貨店で、1886年創業、現在は三越伊勢丹ホールディングス傘下の三越伊勢丹が運営し、新宿本店などを中心に展開しています。雨傘のショーウィンドウが、新宿にもう一つの青を添える。"
+      },
+      {
+        id: 7,
+        category: "ISETAN",
+        hidden: false,
+        src: "./images/blue/B3-2.JPG",
+        title: "伊勢丹のポスタ",
+        desc: "伊勢丹の青い風景ポスターが、人々にやさしい癒しを届ける。"
+      },
+
+      // --- 🚬 ---
+      {
+        id: 8,
+        category: "SMOOKING ROOM",
+        hidden: false,
+        src: "./images/blue/B4-2.jpg",
+        title: "新宿駅東口公衆喫煙所",
+        desc: "屋外にあります。曇りガラスで仕切られたスペースで、収容人数が多く広々としています。分煙パネルは、青色が印象的なデザインとなっています。"
+      },
+
+      // --- 🎒 ---
+      {
+        id: 9,
+        category: "life",
+        hidden: false,
+        src: "./images/blue/B2-2.jpg",
+        title: "日常の中の小さな青の発見",
+        desc: "友達の通学カバンには、いつも小さな青いマスコットが揺れている。それはまるで、日常の面白い出来事を静かに見守っているかのような、身近な青いお守りだ。"
+      }
+    ];
+  </script>
+</body>
+
+</html>
